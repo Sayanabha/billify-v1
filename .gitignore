@@ -5,7 +5,13 @@
 /.pnp
 .pnp.js
 .yarn/install-state.gz
+# Prisma
+prisma/dev.db
+prisma/dev.db-journal
 
+# Uploads
+public/uploads/*
+!public/uploads/.gitkeep
 # testing
 /coverage
 
