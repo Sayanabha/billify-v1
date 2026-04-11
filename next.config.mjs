@@ -6,7 +6,9 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  serverExternalPackages: ["@prisma/client", "prisma"],
+  experimental: {
+    serverComponentsExternalPackages: ["@prisma/client", "prisma", "@libsql/client", "@prisma/adapter-libsql"],
+  },
 };
 
 module.exports = nextConfig;
