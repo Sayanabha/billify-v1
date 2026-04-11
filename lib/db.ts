@@ -12,7 +12,8 @@ export async function getDb(): Promise<PrismaClient> {
 
   if (process.env.TURSO_DATABASE_URL) {
     const { createClient } = await import("@libsql/client");
-    const { PrismaLibSQL } = await import("@prisma/adapter-libsql");
+    const adapterModule = await import("@prisma/adapter-libsql");
+    const PrismaLibSQL = adapterModule.PrismaLibSQL ?? adapterModule.default ?? Object.values(adapterModule)[0];
 
     const libsql = createClient({
       url: process.env.TURSO_DATABASE_URL,
@@ -22,9 +23,7 @@ export async function getDb(): Promise<PrismaClient> {
     const adapter = new PrismaLibSQL(libsql);
     client = new PrismaClient({ adapter } as never);
   } else {
-    client = new PrismaClient({
-      log: ["error"],
-    });
+    client = new PrismaClient({ log: ["error"] });
   }
 
   if (process.env.NODE_ENV !== "production") {
