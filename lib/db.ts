@@ -5,7 +5,11 @@ declare global {
   var prisma: PrismaClient | undefined;
 }
 
-async function buildPrismaClient(): Promise<PrismaClient> {
+export async function getDb(): Promise<PrismaClient> {
+  if (global.prisma) return global.prisma;
+
+  let client: PrismaClient;
+
   if (process.env.TURSO_DATABASE_URL) {
     const { createClient } = await import("@libsql/client");
     const { PrismaLibSQL } = await import("@prisma/adapter-libsql");
@@ -16,25 +20,16 @@ async function buildPrismaClient(): Promise<PrismaClient> {
     });
 
     const adapter = new PrismaLibSQL(libsql);
-    return new PrismaClient({ adapter } as never);
+    client = new PrismaClient({ adapter } as never);
+  } else {
+    client = new PrismaClient({
+      log: ["error"],
+    });
   }
 
-  return new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["error"] : [],
-  });
-}
-
-let _db: PrismaClient | null = null;
-
-export async function getDb(): Promise<PrismaClient> {
-  if (_db) return _db;
-  if (global.prisma) {
-    _db = global.prisma;
-    return _db;
-  }
-  _db = await buildPrismaClient();
   if (process.env.NODE_ENV !== "production") {
-    global.prisma = _db;
+    global.prisma = client;
   }
-  return _db;
+
+  return client;
 }
