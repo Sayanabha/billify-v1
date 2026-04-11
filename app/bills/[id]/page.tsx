@@ -22,9 +22,9 @@ export default function BillDetailPage() {
     if (status === "unauthenticated") router.push("/login");
   }, [status, router]);
 
-  useEffect(() => {
-    if (status === "authenticated" && id) fetchBill();
-  }, [status, id]);
+useEffect(() => {
+  if (status === "authenticated" && id) fetchBill();
+}, [status, id, fetchBill]);
 
   async function fetchBill() {
     try {

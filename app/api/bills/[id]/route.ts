@@ -23,9 +23,9 @@ export async function GET(
     }
 
     return NextResponse.json({ success: true, bill });
-  } catch (error) {
-    return NextResponse.json({ error: "Failed to fetch bill." }, { status: 500 });
-  }
+ } catch {
+  return NextResponse.json({ error: "Failed to fetch bill." }, { status: 500 });
+}
 }
 
 export async function PUT(

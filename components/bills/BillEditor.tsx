@@ -20,8 +20,6 @@ interface BillEditorProps {
 
 export default function BillEditor({
   initialData,
-  filePath,
-  fileType,
   onSave,
   onCancel,
   isSaving,

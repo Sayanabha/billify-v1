@@ -3,13 +3,12 @@ import { promisify } from "util";
 import path from "path";
 import fs from "fs";
 
-const execFileAsync = promisify(execFile);
 
 async function runTesseract(imagePath: string): Promise<string> {
   const workerScript = path.join(process.cwd(), "tesseract-worker.js");
 
   return new Promise((resolve, reject) => {
-    const child = execFile(
+execFile(
       process.execPath,
       [workerScript, imagePath],
       { maxBuffer: 10 * 1024 * 1024 },
