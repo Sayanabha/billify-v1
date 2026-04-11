@@ -5,14 +5,10 @@ declare global {
   var prisma: PrismaClient | undefined;
 }
 
-function getDb(): PrismaClient {
-  if (global.prisma) return global.prisma;
-
+async function buildPrismaClient(): Promise<PrismaClient> {
   if (process.env.TURSO_DATABASE_URL) {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { createClient } = require("@libsql/client");
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { PrismaLibSQL } = require("@prisma/adapter-libsql");
+    const { createClient } = await import("@libsql/client");
+    const { PrismaLibSQL } = await import("@prisma/adapter-libsql");
 
     const libsql = createClient({
       url: process.env.TURSO_DATABASE_URL,
@@ -20,21 +16,25 @@ function getDb(): PrismaClient {
     });
 
     const adapter = new PrismaLibSQL(libsql);
-    global.prisma = new PrismaClient({ adapter } as never);
-  } else {
-    global.prisma = new PrismaClient({
-      log: process.env.NODE_ENV === "development" ? ["error"] : [],
-    });
+    return new PrismaClient({ adapter } as never);
   }
 
-  return global.prisma;
+  return new PrismaClient({
+    log: process.env.NODE_ENV === "development" ? ["error"] : [],
+  });
 }
 
-export const db = {
-  get bill() { return getDb().bill; },
-  get lineItem() { return getDb().lineItem; },
-  $disconnect() { return getDb().$disconnect(); },
-  $transaction(...args: Parameters<PrismaClient["$transaction"]>) {
-    return getDb().$transaction(...args as never[]);
-  },
-};
+let _db: PrismaClient | null = null;
+
+export async function getDb(): Promise<PrismaClient> {
+  if (_db) return _db;
+  if (global.prisma) {
+    _db = global.prisma;
+    return _db;
+  }
+  _db = await buildPrismaClient();
+  if (process.env.NODE_ENV !== "production") {
+    global.prisma = _db;
+  }
+  return _db;
+}

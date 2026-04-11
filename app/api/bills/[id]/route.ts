@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
+
 export const dynamic = "force-dynamic";
+
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
@@ -13,6 +15,7 @@ export async function GET(
   }
 
   try {
+    const db = await getDb();
     const bill = await db.bill.findUnique({
       where: { id: params.id },
       include: { lineItems: true },
@@ -23,9 +26,9 @@ export async function GET(
     }
 
     return NextResponse.json({ success: true, bill });
- } catch {
-  return NextResponse.json({ error: "Failed to fetch bill." }, { status: 500 });
-}
+  } catch {
+    return NextResponse.json({ error: "Failed to fetch bill." }, { status: 500 });
+  }
 }
 
 export async function PUT(
@@ -41,7 +44,7 @@ export async function PUT(
     const body = await req.json();
     const { vendor, date, category, lineItems, subtotal, tax, total } = body;
 
-    // Delete existing line items and recreate - cleanest approach for SQLite
+    const db = await getDb();
     await db.lineItem.deleteMany({ where: { billId: params.id } });
 
     const bill = await db.bill.update({
@@ -87,9 +90,10 @@ export async function DELETE(
   }
 
   try {
+    const db = await getDb();
     await db.bill.delete({ where: { id: params.id } });
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to delete bill." }, { status: 500 });
   }
 }

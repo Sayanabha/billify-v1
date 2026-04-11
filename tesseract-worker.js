@@ -1,4 +1,7 @@
-const Tesseract = require("tesseract.js");
+const path = require("path");
+
+// Explicitly resolve tesseract.js from the same directory as this script
+const Tesseract = require(path.join(__dirname, "node_modules", "tesseract.js"));
 
 const imagePath = process.argv[2];
 

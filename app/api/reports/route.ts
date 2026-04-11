@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
+
 export const dynamic = "force-dynamic";
+
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session) {
@@ -10,12 +12,12 @@ export async function GET() {
   }
 
   try {
+    const db = await getDb();
     const bills = await db.bill.findMany({
       include: { lineItems: true },
       orderBy: { date: "asc" },
     });
 
-    // Group bills by year-month
     const monthMap: Record<string, {
       month: string;
       year: number;
