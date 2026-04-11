@@ -1,5 +1,4 @@
 const Tesseract = require("tesseract.js");
-const path = require("path");
 
 const imagePath = process.argv[2];
 
@@ -9,6 +8,7 @@ if (!imagePath) {
 }
 
 Tesseract.recognize(imagePath, "eng", {
+  cachePath: "/tmp",
   logger: (m) => {
     if (m.status === "recognizing text") {
       process.stderr.write(`OCR progress: ${Math.round(m.progress * 100)}%\n`);
